@@ -74,5 +74,6 @@ Issues and pull requests are welcome. Please include reproducible steps and test
 
 ## License
 
-No open-source license has been applied yet. Until a license is added, standard copyright applies and reuse, modification, and redistribution are not granted by default.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
 
