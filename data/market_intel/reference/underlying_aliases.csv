@@ -1,0 +1,10 @@
+alias_symbol,canonical_id,effective_from,effective_to,kind,note
+# Hand-curated F&O underlying alias table (CEO approval O3, 2026-09-03).
+# Deterministic, date-scoped, provenance per row. NO price adjustment.
+# Unknown symbols pass through unchanged and are reported (never guessed).
+# Rows are added as Phase 3/4 backfill surfaces real renames in 2018->present.
+# Seeded from renames known with high confidence; Phase 1 is 2024-06/07 only and
+# needs none of these, but the table + resolver are proven in Phase 1.
+CADILAHC,ZYDUSLIFE,2022-02-21,,rename,"Cadila Healthcare renamed to Zydus Lifesciences (NSE symbol change 2022-02-21)"
+WABCOINDIA,ZFCVINDIA,2021-01-13,,rename,"WABCO India renamed to ZF Commercial Vehicle Control Systems India"
+GRUH,BANDHANBNK,2019-10-17,,merger,"GRUH Finance merged into Bandhan Bank; contracts transitioned"

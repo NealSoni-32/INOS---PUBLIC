@@ -1,0 +1,28 @@
+# Core
+pandas
+numpy
+python-dotenv
+requests
+pytz
+
+# Broker + market data
+dhanhq
+yfinance
+pyarrow          # parquet engine for the local candle cache
+
+# Analysis
+ta
+scikit-learn
+matplotlib       # backtest equity curve (PNG)
+statsmodels      # Engle-Granger cointegration test (pairs trading)
+pyyaml            # research/config.yaml
+
+# Dashboard
+streamlit
+plotly
+
+# Scheduling (daily/weekly Telegram summaries)
+apscheduler
+
+# Tests
+pytest

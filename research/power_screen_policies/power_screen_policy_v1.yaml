@@ -1,0 +1,25 @@
+policy_name: "Epoch C Power/MDE Pre-Screen Policy"
+policy_version: "1.0.0"
+policy_rationale: >
+  CEO-approved 2026-08-25 (Decision - Epoch C Power MDE Gate), replacing the
+  never-approved 14.3-trades/year floor from the Hypothesis Review. alpha and
+  power_target are the standard textbook defaults (5% two-sided significance,
+  80% power) - not derived here, adopted as the CEO's explicit choice.
+  effective_n_method is fixed to overlap-clustering per direct instruction
+  (do not substitute an autocorrelation/AR(1) model). cost_margin_multiplier
+  (2.0) sets "minimum meaningful effect" at 2x the training-window's own
+  realized cost breakeven in R-multiple terms - a candidate must be able to
+  detect an edge twice the size of what it needs just to survive realistic
+  costs and slippage before counting as POWERED; UNDERPOWERED begins at 2x
+  that margin (4x breakeven), with BORDERLINE in between - both derived
+  mechanically from the single approved cost_margin_multiplier, not a second
+  free parameter. reference_horizon_months (18) is a PLANNING horizon for the
+  minimum-detectable-effect calculation only - it does NOT authorize reuse of
+  the spent Epoch B holdout (2025-01-31 to 2026-07-31) and does NOT set the
+  actual future Epoch C holdout's length, which remains governed by
+  Decision - Epoch C Fresh Holdout Policy.
+alpha: 0.05
+power_target: 0.80
+effective_n_method: "overlap_clustering"
+cost_margin_multiplier: 2.0
+reference_horizon_months: 18

@@ -1,0 +1,161 @@
+policy_name: "Default Threshold Policy"
+policy_version: "1.0.0"
+policy_rationale: >
+  Conservative first-pass policy: prioritizes avoiding false KEEPs over
+  avoiding false REMOVEs, given this project's history of strategies that
+  looked profitable in-sample and failed walk-forward (swing_ema).
+  Thresholds are Version 1 hypotheses, expected to be revised as Phase 1
+  produces real evidence about what separates strategies that hold up from
+  strategies that don't.
+
+rules:
+  gross_edge_positive:
+    evidence_path: performance.expectancy_gross.value
+    direction: higher_is_better
+    fail_boundary: 0.0
+    satisfied_boundary: 0.0
+    rationale: "A setup with negative edge before any cost is applied cannot be fixed by tuning."
+    source: "README.md / TUNING_LOG.md: expiry_orb, gap_fade, nr7 all DEAD on this exact basis"
+    known_limitations: "Single-window estimate; doesn't account for regime-dependent gross edge."
+
+  net_expectancy_positive:
+    evidence_path: performance.expectancy_net.value
+    direction: higher_is_better
+    fail_boundary: 0.0
+    satisfied_boundary: 0.0
+    rationale: "Basic sanity gate distinct from gross_edge_positive - an edge can be gross-positive and net-negative after costs (post_selloff_reversion's actual situation)."
+    source: "README.md: post_selloff_reversion, gross edge +0.084% but net negative pre-2015"
+    known_limitations: "Says nothing about magnitude or robustness - deliberately narrow, other rules cover that."
+
+  net_profit_factor_oos:
+    evidence_path: walk_forward.aggregate_oos_profit_factor.value
+    direction: higher_is_better
+    fail_boundary: 1.00
+    satisfied_boundary: 1.10
+    rationale: "Matches turn_of_month's actual cleared bar (PF net 1.11 @ 8bps, its own thinnest margin)."
+    source: "TUNING_LOG.md 2026-07-21 turn_of_month scorecard"
+    known_limitations: "A single scalar hides tail risk; read alongside max_drawdown and bootstrap CI."
+
+  monte_carlo_significant:
+    evidence_path: "monte_carlo[metric=sharpe_ratio].significance.p_value"
+    direction: lower_is_better
+    fail_boundary: 0.10
+    satisfied_boundary: 0.05
+    rationale: "Standard alpha=0.05 significance convention."
+    source: "Standard statistical practice."
+    known_limitations: "p-values don't measure effect size; read alongside bootstrap CI width."
+
+  bootstrap_ci_excludes_zero:
+    evidence_path: "bootstrap[metric=expectancy_net].confidence_interval.lower_ratio"
+    direction: higher_is_better
+    fail_boundary: 0.0
+    satisfied_boundary: 0.25
+    rationale: "A CI that barely excludes zero is not meaningfully different from including it; 25% margin is a conservative first cut."
+    source: "Standard practice: prefer CIs with real margin over the null, not just technical exclusion."
+    known_limitations: "The 25% figure is not derived from this project's own data yet - a Version 1 hypothesis."
+
+  bootstrap_ci_significantly_negative:
+    evidence_path: "bootstrap[metric=expectancy_net].confidence_interval.upper"
+    direction: lower_is_better
+    fail_boundary: 0.0
+    satisfied_boundary: 0.0
+    rationale: "Used only by REMOVE's second branch - the CI's upper bound must itself be negative before treating a result as confidently bad, not just point-estimate-negative."
+    source: "Design requirement: REMOVE reserved for strong evidence, not borderline results."
+    known_limitations: "Requires sample_size_statistical_confidence == SATISFIED as a co-requirement (enforced in verdict_composition, not here)."
+
+  walk_forward_majority_profitable:
+    evidence_path: walk_forward.pct_folds_oos_profitable.value
+    direction: higher_is_better
+    fail_boundary: 0.50
+    satisfied_boundary: 0.60
+    rationale: "A strategy profitable in fewer than half its OOS folds isn't reliably profitable OOS at all; 60% is a modest majority bar above that floor."
+    source: "Design discussion; no external precedent - Version 1 hypothesis."
+    known_limitations: "Doesn't weight folds by size/recency; a strategy could pass with early-only OOS profitability (swing_ema's actual failure mode)."
+
+  walk_forward_degradation_acceptable:
+    evidence_path: walk_forward.oos_degradation_ratio.value
+    direction: higher_is_better
+    fail_boundary: 0.50
+    satisfied_boundary: 0.70
+    rationale: "OOS performance below 50% of in-sample suggests overfitting to the training window; 70% is a conservative 'mild degradation is normal' bar."
+    source: "Common walk-forward-efficiency heuristic in quant practice; not derived from this project's data."
+    known_limitations: "Ratio of two noisy estimates is itself noisy on small samples - read alongside sample_size_statistical_confidence."
+
+  parameter_surface_stable:
+    evidence_path: parameter_sensitivity.profit_factor_coefficient_of_variation.value
+    direction: lower_is_better
+    fail_boundary: 0.50
+    satisfied_boundary: 0.25
+    rationale: "High variance in PF across the tested parameter grid signals a fragile, overfit-prone setup rather than a real, stable edge."
+    source: "Design discussion; Version 1 hypothesis."
+    known_limitations: "Coefficient of variation is sensitive to the grid's own range/spacing choices, which are set by the evaluator, not this policy."
+
+  cost_sensitivity_acceptable:
+    evidence_path: cost_sensitivity.profit_factor_at_2x_cost.value
+    direction: higher_is_better
+    fail_boundary: 1.00
+    satisfied_boundary: 1.00
+    rationale: "2x the documented, already-measured cost schedule is a real margin of safety against cost-model drift or a worse fill environment."
+    source: "Design discussion; Version 1 hypothesis."
+    known_limitations: "Binary - no partial credit for surviving 1.5x but not 2x; a future policy could add that distinction."
+
+  slippage_sensitivity_acceptable:
+    evidence_path: slippage_sensitivity.profit_factor_at_4x_bps.value
+    direction: higher_is_better
+    fail_boundary: 1.00
+    satisfied_boundary: 1.00
+    rationale: "4x the documented slippage assumption (e.g. 5bps -> 20bps) is a stress case for degraded liquidity/fill quality."
+    source: "Design discussion; Version 1 hypothesis."
+    known_limitations: "Binary, same caveat as cost_sensitivity_acceptable."
+
+  regime_concentration_acceptable:
+    evidence_path: regime_breakdown.max_regime_profit_concentration_pct.value
+    direction: lower_is_better
+    fail_boundary: 90.0
+    satisfied_boundary: 75.0
+    rationale: "A strategy earning >90% of its profit in one regime is fragile to that regime becoming rare; 75% is a conservative concentration ceiling."
+    source: "Design discussion; Version 1 hypothesis."
+    known_limitations: "Regime labels come from strategies/regime_detector.py's own classification, which has its own error rate - this rule inherits that uncertainty."
+
+  sample_size_statistical_confidence:
+    evidence_path: sample_size.trade_count
+    direction: higher_is_better
+    fail_boundary: 15
+    satisfied_boundary: 50
+    minimum_sample_for_cost_viability: 15
+    minimum_sample_for_confidence: 50
+    rationale: >
+      15 trades is enough to sanity-check cost viability (existing
+      cost_viability_check convention) but not enough for statistical
+      confidence. 50 is a conservative floor above the ~30-sample CLT
+      rule-of-thumb, raised because trade P&L is fat-tailed and
+      autocorrelated, not i.i.d.-normal.
+    source: "backtesting/cost_model.py cost_viability_check (15); turn_of_month's own >=36-OOS-trade gate, cleared with 90 (TUNING_LOG 2026-07-21)"
+    known_limitations: "50 is still thin for skewed distributions; treat SATISFIED here as a floor, not proof of sufficiency."
+
+verdict_composition:
+  keep_all_of:
+    - gross_edge_positive
+    - net_expectancy_positive
+    - net_profit_factor_oos
+    - monte_carlo_significant
+    - bootstrap_ci_excludes_zero
+    - walk_forward_majority_profitable
+    - walk_forward_degradation_acceptable
+    - parameter_surface_stable
+    - cost_sensitivity_acceptable
+    - slippage_sensitivity_acceptable
+    - regime_concentration_acceptable
+    - sample_size_statistical_confidence
+
+  remove_any_of:
+    - - rule: gross_edge_positive
+        status: FAILED
+    - - rule: bootstrap_ci_significantly_negative
+        status: SATISFIED
+      - rule: sample_size_statistical_confidence
+        status: SATISFIED
+
+  # REWRITE has no policy-configurable scoping key: which rules an alternate
+  # configuration can answer is derived structurally from each rule's
+  # evidence_path root (research/audit/rules.py ALTERNATE_COMPATIBLE_ROOTS).

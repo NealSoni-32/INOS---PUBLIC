@@ -1,0 +1,44 @@
+﻿# Secrets and local credentials
+.env
+*.pem
+*.key
+.mcp.json
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data, databases, logs and generated outputs
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.parquet
+*.log
+*.png
+*.csv
+!data/market_intel/reference/*.csv
+data/cache/
+data/.cache/
+data/market_intel/raw/
+data/market_intel/normalized/
+data/market_intel/reports/
+data/market_intel/warehouse/
+data/market_intel/warehouse_derived/
+data/market_intel/forward_only/
+backtesting/results/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

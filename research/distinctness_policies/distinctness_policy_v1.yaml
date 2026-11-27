@@ -1,0 +1,32 @@
+policy_name: "Epoch C Strategy Distinctness Gate Policy"
+policy_version: "1.0.0"
+policy_rationale: >
+  CEO authorization 2026-08-27 (Decision - Epoch C Strategy Distinctness).
+  QUALITATIVE-FIRST: the reviewer-signed hypothesis card's verdict over the
+  five decisive dimensions (market mechanism, information set, signal
+  formation, holding period, failure mode) is the decision. Only a card whose
+  overall predecessor verdict is DISTINCT or PARTIALLY_DISTINCT proceeds.
+  EMPIRICAL SIGNAL OVERLAP is a pair-specific permutation-null corroborating
+  diagnostic: it can only CONTRADICT a distinct claim (observed overlap in
+  the overlap_alarm_p_value tail of its own permutation null => downgrade to
+  TOO_SIMILAR, block), never manufacture a pass. RETURN CORRELATION is
+  report-only and never forces pass or fail. CANNOT_DETERMINE blocks by
+  default - there is no automatic reviewer override. Mandatory for the real
+  Epoch C campaign; require_predecessor_comparison forbids an empty
+  predecessor list so a retune cannot escape the check by omission.
+decisive_dimensions:
+  - market_mechanism
+  - information_set
+  - signal_formation
+  - holding_period
+  - failure_mode
+accepted_card_verdicts:
+  - DISTINCT
+  - PARTIALLY_DISTINCT
+require_predecessor_comparison: true
+overlap_permutations: 2000
+overlap_alarm_p_value: 0.01
+overlap_date_tolerance_days: 1
+min_predecessor_trades: 5
+min_candidate_trades: 5
+random_seed: 42

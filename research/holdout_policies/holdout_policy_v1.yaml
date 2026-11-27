@@ -1,0 +1,33 @@
+policy_name: "Epoch B Frozen Holdout Policy"
+policy_version: "1.0.0"
+policy_rationale: >
+  18 months, the upper end of the 12-18 month range from the adopted
+  Independent Quant Review findings (Decision - Adopt Independent Quant
+  Review Findings), chosen to maximize genuine out-of-sample evidence
+  against the ~5-year Historical Data Warehouse (2021-08-03 to
+  2026-07-31) while leaving a training window (~3.5 years) long enough to
+  span multiple market regimes. Locked here, before Research Epoch B's
+  first real selection run, per the Frozen Holdout methodology's own
+  requirement that the cutoff be chosen before the holdout opens - not
+  derived after seeing results, and not left as a per-invocation CLI
+  flag an operator could silently change mid-campaign.
+holdout_months: 18
+training_period_description: >
+  Every row strictly before the holdout window's start. This is the only
+  data strategy selection, parameter choices, and walk-forward validation
+  may read during Epoch B's selection phase - enforced structurally by
+  HoldoutRegistry.training_only(), not by a check that could be skipped.
+validation_period_description: >
+  Walk-forward validation folds are computed WITHIN the training period
+  during each strategy's own audit (see research/audit/evaluators's
+  walk_forward_folds parameter), not as a separate reserved period. This
+  project's Frozen Holdout methodology is a two-way split (training vs.
+  holdout), per docs/superpowers/reports/2026-08-01-epoch-b-protocol-specification.md -
+  walk-forward validation is a technique applied inside the training
+  period, never a third reserved window.
+holdout_period_description: >
+  The final 18 months of each (symbol, timeframe)'s dataset, reserved and
+  locked at registration (HoldoutRegistry.register_holdout, locked=1 by
+  default). Revealed exactly once, after selection is genuinely frozen,
+  via HoldoutRegistry.evaluate_against_holdout() - never before, and
+  never implicitly.
